@@ -12,6 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Media.TextFormatting;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using ExtendedSerialPort_NS;
 
 
@@ -23,7 +24,10 @@ namespace RobotInterface
     public partial class MainWindow : Window
     {
         ExtendedSerialPort serialPort1;
-        
+        string receivedText = "";
+        DispatcherTimer timerAffichage;
+        Robot robot = new Robot();
+
 
         public MainWindow()
         {
@@ -33,24 +37,51 @@ namespace RobotInterface
             //serialPort1 = new ReliableSerialPort("COM8", 115200, Parity.None, 8, StopBits.One);
             serialPort1.DataReceived += SerialPort1_DataReceived;
             serialPort1.Open();
+            timerAffichage = new DispatcherTimer();
+            timerAffichage.Interval = new TimeSpan(0, 0, 0, 0, 100);
+            timerAffichage.Tick += TimerAffichage_Tick;
+            timerAffichage.Start();
+
+            //BouttonEnvoyer.MouseEnter += BouttonEnvoyer_MouseEnter; ;
+
         }
 
+        //Random rnd = new Random();
+
+        /*private void BouttonEnvoyer_MouseEnter(object sender, MouseEventArgs e)
+        {
+            Color couleurAleatoire = Color.FromArgb(
+            (byte)rnd.Next(256), // Alpha
+            (byte)rnd.Next(256), // Rouge
+            (byte)rnd.Next(256), // Vert
+            (byte)rnd.Next(256)  // Bleu
+            );
+            BouttonEnvoyer.Background = new SolidColorBrush(couleurAleatoire);
+        }*/
+
+
+        private void TimerAffichage_Tick(object? sender, EventArgs e)
+        {
+            //Toutes les 100 ms on lance cette fonction
+            if(robot.receivedText != "")
+            {
+                TextBoxReception.Text += robot.receivedText;
+                robot.receivedText = "";
+            }
+        }
+
+        bool toggleColor = false;
 
         private void BouttonEnvoyer_Click(object sender, RoutedEventArgs e)
         {
             //Sendmesage();
             //TextBoxReception.Text = TextBoxReception.Text + '\n';
             SendSerialmessage();
-            if (VarBoutton.Variable.boutonclor == 0) {
-                VarBoutton.Variable.boutonclor = 1;
+            toggleColor = !toggleColor;
+            if (toggleColor)
                 BouttonEnvoyer.Background = Brushes.RoyalBlue;
-            }
-            else {
-                if (VarBoutton.Variable.boutonclor == 1) {
-                    VarBoutton.Variable.boutonclor = 0;
-                    BouttonEnvoyer.Background = Brushes.Beige;
-                }
-            }
+            else 
+                BouttonEnvoyer.Background = Brushes.Beige;
         }
 
         private void TexteBoxEmission_KeyUp(object sender, KeyEventArgs e)
@@ -71,8 +102,6 @@ namespace RobotInterface
         {
             serialPort1.WriteLine(TexteBoxEmission.Text);
             TexteBoxEmission.Text = "";
-            
-
         }
 
         private void BouttonClear_Click(object sender, RoutedEventArgs e)
@@ -80,31 +109,27 @@ namespace RobotInterface
             TexteBoxEmission.Text = "";
             TextBoxReception.Text = "";
         }
-        /*public void ReadSerialmessage()
-        {
-            if(serialPort1.ReadLine() != "")
-            {
-                TextBoxReception.Text = TextBoxReception.Text + "Recu: " + serialPort1.ReadLine() + "\n";
-            }
 
-        }*/
         public void SerialPort1_DataReceived(object sender, DataReceivedArgs e)
         {
-            TextBoxReception.Text += Encoding.UTF8.GetString(e.Data, 0, e.Data.Length);
+            //TextBoxReception.Text += Encoding.UTF8.GetString(e.Data, 0, e.Data.Length);
+           robot.receivedText += Encoding.UTF8.GetString(e.Data, 0, e.Data.Length);
         }
 
-
-
-    }
-
-    public class VarBoutton
-    {
-        public struct Variable
+        private void Test_Click(object sender, RoutedEventArgs e)
         {
-            public static int boutonclor = 0;
+            const int N = 20;
+            byte byteListe[N];
+            int i = 0;
+            while (i<N-1)
+            {
+                byteListe[i] = (byte)(i * 2);
+            }
+
+            
         }
     }
-    
+
 
 }
 

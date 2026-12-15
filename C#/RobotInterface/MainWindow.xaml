@@ -32,6 +32,7 @@
             <Button x:Name="BouttonEnvoyer" Content="Envoyer" Width="105" Click="BouttonEnvoyer_Click" Height="30" Margin="10,0,10,0"/>
             <Button Content="Clear" x:Name="BouttonClear" Width="105" Height="30" Margin="10,0,10,0" Click="BouttonClear_Click" />
         </StackPanel>
+        <Button x:Name="Test" Content="Button" Grid.Column="1" Margin="31,30,238,0" Grid.RowSpan="2" Grid.Row="2" Click="Test_Click"/>
 
     </Grid>
 </Window>
