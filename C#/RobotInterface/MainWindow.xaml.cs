@@ -63,11 +63,17 @@ namespace RobotInterface
         private void TimerAffichage_Tick(object? sender, EventArgs e)
         {
             //Toutes les 100 ms on lance cette fonction
-            if(robot.receivedText != "")
+            while (robot.byteListReceived.Count > 0)
             {
-                TextBoxReception.Text += robot.receivedText;
-                robot.receivedText = "";
+                byte b = robot.byteListReceived.Dequeue();
+                TextBoxReception.Text += b.ToString("X2") + " " ;
+
             }
+            //if(robot.receivedText != "")
+            //{
+            //    TextBoxReception.Text += robot.receivedText;
+            //    robot.receivedText = "";
+            //}
         }
 
         bool toggleColor = false;
@@ -112,21 +118,22 @@ namespace RobotInterface
 
         public void SerialPort1_DataReceived(object sender, DataReceivedArgs e)
         {
-            //TextBoxReception.Text += Encoding.UTF8.GetString(e.Data, 0, e.Data.Length);
-           robot.receivedText += Encoding.UTF8.GetString(e.Data, 0, e.Data.Length);
+            for(int i = 0; i < e.Data.Length; i++)
+            {
+                robot.byteListReceived.Enqueue(e.Data[i]);
+            }
+            //robot.receivedText += Encoding.UTF8.GetString(e.Data, 0, e.Data.Length);
         }
 
         private void Test_Click(object sender, RoutedEventArgs e)
         {
-            const int N = 20;
-            byte byteListe[N];
-            int i = 0;
-            while (i<N-1)
+            int n = 20;
+            byte[] byteListe = new byte[n];
+            for(int i=0; i< n; i++)
             {
                 byteListe[i] = (byte)(i * 2);
             }
-
-            
+            serialPort1.Write(byteListe, 0, 20);            
         }
     }
 
