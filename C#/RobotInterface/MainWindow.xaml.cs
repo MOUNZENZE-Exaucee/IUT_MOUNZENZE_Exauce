@@ -135,8 +135,42 @@ namespace RobotInterface
             }
             serialPort1.Write(byteListe, 0, 20);            
         }
+
+        
+    }
+    public class UartComprotocol
+    {
+
+        public byte CalculateChecksum(int msgFunction, int msgPayloadLength, byte[] msgPayload)
+        {
+            byte checksum = 0xFE;
+            checksum = (byte)(checksum ^ (byte)(msgFunction >> 8));
+            checksum = (byte)(checksum ^ (byte)(msgFunction & 0x00FF));
+            checksum = (byte)(checksum ^ (byte)(msgPayloadLength >> 8));
+            checksum = (byte)(checksum ^ (byte)(msgPayloadLength & 0x00FF));
+            foreach(byte b in msgPayload)
+            {
+                checksum ^= b;
+            }
+
+            return checksum;
+
+        }
+        void UartEncodeAndSendMessage(int msgFunction,int msgPayloadLength, byte[] msgPayload)
+        {
+            int n = 5+msgPayloadLength+1;
+            byte[] byteListe = new byte[n];
+            byteListe[0] = 0xFE;
+            byteListe[1] = (byte)(msgFunction >> 8);
+            byteListe[2] = (byte)(msgFunction & 0x00FF);
+            byteListe[3] = (byte)(msgPayloadLength >> 8);
+            byteListe[4] = (byte)(msgPayloadLength & 0x00FF);
+
+        }
     }
 
 
 }
+
+
 
