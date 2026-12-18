@@ -1,3 +1,4 @@
+
 /* 
  * File:   main.c
  * Author: E306-PC2
@@ -8,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <xc.h>
+#include <libpic30.h>
 #include "ChipConfig.h"
 #include "IO.h"
 #include "timer.h"
@@ -15,6 +17,7 @@
 #include "ADC.h"
 #include "Robot.h"
 #include "main.h"
+#include "UART.h"
 unsigned char stateRobot;
 unsigned char nextStateRobot = 0;
 unsigned int captir =0b00000;
@@ -32,7 +35,7 @@ int main(void) {
     InitTimer4();
     InitPWM();
     InitADC1();
-
+    InitUART();
 
     LED_BLANCHE_1 = 1;
     LED_BLEUE_1 = 1;
@@ -101,11 +104,13 @@ int main(void) {
                 LED_VERTE_1 = 1;
                 captir=captir+0b00001;
             }
-
+ 
             ADCClearConversionFinishedFlag();
 
         }
 
+        /*SendMessageDirect((unsigned char*) "Bonjour", 7);
+        __delay32(40000000);*/ 
 
     } // fin main
 
@@ -305,3 +310,4 @@ void incrcpts(void){
 int readcpts(void){
     return cpts;
 }
+
